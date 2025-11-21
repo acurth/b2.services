@@ -195,24 +195,45 @@
             </div>
             <div class="contact-form-container">
                 <?php
+                use PHPMailer\PHPMailer\PHPMailer;
+                use PHPMailer\PHPMailer\Exception;
+
+                require 'PHPMailer/src/Exception.php';
+                require 'PHPMailer/src/PHPMailer.php';
+                require 'PHPMailer/src/SMTP.php';
+
                 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-                    // Basic email logic - requires SMTP setup on server
                     $name = htmlspecialchars($_POST['name']);
                     $email = htmlspecialchars($_POST['email']);
                     $message = htmlspecialchars($_POST['message']);
-                    
-                    $to = "info@b2.services"; // Replace with actual email
-                    $subject = "New Contact from B2 Services Website";
-                    $body = "Name: $name\nEmail: $email\n\nMessage:\n$message";
-                    $headers = "From: $email";
 
-                    // Uncomment to enable sending if server is configured
-                    // if (mail($to, $subject, $body, $headers)) {
-                    //     echo "<p class='success'>Message sent successfully!</p>";
-                    // } else {
-                    //     echo "<p class='error'>Failed to send message.</p>";
-                    // }
-                    echo "<p class='success'>Thanks for contacting us, $name! (Demo mode)</p>";
+                    $mail = new PHPMailer(true);
+
+                    try {
+                        //Server settings
+                        $mail->isSMTP();
+                        $mail->Host       = 'smtp.dreamhost.com';
+                        $mail->SMTPAuth   = true;
+                        $mail->Username   = 'info@b2.services';
+                        $mail->Password   = '5ExAfU^y';
+                        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                        $mail->Port       = 587;
+
+                        //Recipients
+                        $mail->setFrom('info@b2.services', 'B2 Services Website');
+                        $mail->addAddress('info@b2.services');     // Add a recipient
+                        $mail->addReplyTo($email, $name);
+
+                        //Content
+                        $mail->isHTML(false);
+                        $mail->Subject = "New Contact from B2 Services Website: $name";
+                        $mail->Body    = "Name: $name\nEmail: $email\n\nMessage:\n$message";
+
+                        $mail->send();
+                        echo "<p class='success'>Message sent successfully! / Mensaje enviado con éxito!</p>";
+                    } catch (Exception $e) {
+                        echo "<p class='error'>Message could not be sent. Mailer Error: {$mail->ErrorInfo}</p>";
+                    }
                 }
                 ?>
                 <form action="index.php#contact" method="POST">
